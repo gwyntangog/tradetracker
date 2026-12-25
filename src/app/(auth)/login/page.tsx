@@ -11,9 +11,22 @@ export default async function LoginPage({
   return (
     <main className="auth-wrap">
       <section className="sheet auth-card stack">
-        <div>
-          <h1>Log in</h1>
-          <p className="muted">Your trades and cash stay in this account.</p>
+        <img
+          className="auth-gif"
+          src="/login.webp"
+          alt=""
+          width={112}
+          height={112}
+        />
+        <div className="stack">
+          <div className="auth-brand">
+            <img className="auth-logo" src="/logo.png" alt="" width={32} height={32} />
+            <span>Trade Tracker</span>
+          </div>
+          <div>
+            <h1>Log in</h1>
+            <p className="muted">Track your trades with us!</p>
+          </div>
         </div>
         <GoogleSignIn error={error} />
         <AuthForm mode="login" />

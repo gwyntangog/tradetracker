@@ -1,6 +1,6 @@
 # tradetracker
 
-Private Pokemon card trade tracker. Accounts, trades, cash, and a binder with For trade, Traded, and Received lists.
+Private Pokemon card trade tracker. Accounts, trades, cash, and a trade binder. Traded and received cards live in History.
 
 ## Run locally
 
@@ -10,6 +10,15 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Sign up with email or Google. The SQLite file is stored in `data/tradetracker.db`.
+
+## Sealed product and prize pack search
+
+1. Create a free account at [tcgapi.dev](https://tcgapi.dev).
+2. Create an API key.
+3. Copy `.env.example` to `.env.local` and paste the key as `TCGAPI_KEY`.
+4. Restart `npm run dev`.
+
+Regular cards still come from TCGdex. Prize pack cards are downloaded once from tcgapi.dev and cached locally so search does not spend a request on every keystroke.
 
 ## Google sign-in
 

@@ -12,7 +12,7 @@ export default async function AppLayout({
     <>
       <Nav />
       {children}
-      <p className="footer-note">Private ledger. Cash stays off the binder.</p>
+      <p className="footer-note">Your private trade book.</p>
     </>
   );
 }

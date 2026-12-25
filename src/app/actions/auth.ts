@@ -3,7 +3,12 @@
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { createSession, deleteSession } from "@/lib/session";
-import { createPasswordUser, findUserByEmail } from "@/lib/users";
+import {
+  createPasswordUser,
+  findUserByEmail,
+  findUserByUsername,
+  usernameError,
+} from "@/lib/users";
 
 export type AuthFormState = {
   error?: string;
@@ -26,8 +31,16 @@ export async function signup(
   formData: FormData,
 ): Promise<AuthFormState> {
   const { email, password } = readCredentials(formData);
+  const username = String(formData.get("username") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
+  const invalidUsername = usernameError(username);
 
+  if (invalidUsername) {
+    return { error: invalidUsername };
+  }
+  if (findUserByUsername(username)) {
+    return { error: "That username is already taken." };
+  }
   if (!isValidEmail(email)) {
     return { error: "Enter a valid email address." };
   }
@@ -47,7 +60,23 @@ export async function signup(
     };
   }
 
-  const userId = createPasswordUser(email, await bcrypt.hash(password, 12));
+  let userId: string;
+  try {
+    userId = createPasswordUser(
+      email,
+      await bcrypt.hash(password, 12),
+      username,
+    );
+  } catch (caught) {
+    if (
+      caught instanceof Error &&
+      caught.message.toLowerCase().includes("unique")
+    ) {
+      return { error: "That username is already taken." };
+    }
+    throw caught;
+  }
+
   await createSession(userId);
   redirect("/");
 }

@@ -12,6 +12,19 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <form className="stack" action={formAction}>
+      {mode === "signup" ? (
+        <div className="field">
+          <label htmlFor="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            autoComplete="username"
+            minLength={3}
+            maxLength={20}
+            required
+          />
+        </div>
+      ) : null}
       <div className="field">
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required />

@@ -10,12 +10,34 @@ type UserRecord = {
   google_id: string | null;
 };
 
+export function normalizeUsername(username: string) {
+  return username.trim();
+}
+
+export function usernameError(username: string) {
+  const value = normalizeUsername(username);
+  if (!value) return "Choose a username.";
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(value)) {
+    return "Usernames must be 3 to 20 letters, numbers, or underscores.";
+  }
+  return null;
+}
+
 export function findUserByEmail(email: string) {
   return getDb()
     .prepare(
       `SELECT id, email, password_hash, google_id FROM users WHERE email = ?`,
     )
     .get(email) as UserRecord | undefined;
+}
+
+export function findUserByUsername(username: string) {
+  return getDb()
+    .prepare(
+      `SELECT id, email, password_hash, google_id FROM users
+       WHERE display_name = ? COLLATE NOCASE`,
+    )
+    .get(normalizeUsername(username)) as UserRecord | undefined;
 }
 
 export function findUserByGoogleId(googleId: string) {
@@ -26,14 +48,18 @@ export function findUserByGoogleId(googleId: string) {
     .get(googleId) as UserRecord | undefined;
 }
 
-export function createPasswordUser(email: string, passwordHash: string) {
+export function createPasswordUser(
+  email: string,
+  passwordHash: string,
+  username: string,
+) {
   const id = randomUUID();
   getDb()
     .prepare(
-      `INSERT INTO users (id, email, password_hash, created_at)
-       VALUES (?, ?, ?, ?)`,
+      `INSERT INTO users (id, email, password_hash, display_name, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
     )
-    .run(id, email, passwordHash, new Date().toISOString());
+    .run(id, email, passwordHash, normalizeUsername(username), new Date().toISOString());
   return id;
 }
 

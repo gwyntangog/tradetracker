@@ -10,6 +10,10 @@ export function proxy(request: NextRequest) {
   const isPublic =
     PUBLIC_PATHS.has(pathname) || pathname.startsWith("/api/auth/google");
 
+  if (!hasSession && pathname.startsWith("/api/") && !isPublic) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   if (!hasSession && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
@@ -22,5 +26,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|moonball.png).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo.png|moonball.png|login.webp).*)"],
 };

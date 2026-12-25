@@ -8,11 +8,13 @@ import { getSessionUserId } from "./session";
 export type SafeUser = {
   id: string;
   email: string;
+  displayName: string | null;
 };
 
 type UserRow = {
   id: string;
   email: string;
+  display_name: string | null;
 };
 
 export const getCurrentUser = cache(async (): Promise<SafeUser | null> => {
@@ -20,11 +22,11 @@ export const getCurrentUser = cache(async (): Promise<SafeUser | null> => {
   if (!userId) return null;
 
   const row = getDb()
-    .prepare(`SELECT id, email FROM users WHERE id = ?`)
+    .prepare(`SELECT id, email, display_name FROM users WHERE id = ?`)
     .get(userId) as UserRow | undefined;
 
   if (!row) return null;
-  return { id: row.id, email: row.email };
+  return { id: row.id, email: row.email, displayName: row.display_name };
 });
 
 export async function requireUser() {
